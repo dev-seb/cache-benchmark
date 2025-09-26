@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  redis:
+    image: redis:7
+    container_name: benchmark-redis
+    ports:
+      - '6379:6379'
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    networks:
+      - benchmark-net
+
+  mongodb:
+    image: mongo:7
+    container_name: benchmark-mongo
+    ports:
+      - '27017:27017'
+
+  postgres:
+    image: postgres:16
+    container_name: benchmark-postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: test
+    ports:
+      - '5432:5432'
+    networks:
+      - benchmark-net
+
+networks:
+  benchmark-net:
+    driver: bridge

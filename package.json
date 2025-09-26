@@ -1,0 +1,31 @@
+{
+  "name": "cache-benchmark",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node -r 'ts-node/register' --expose-gc ./src/index.ts",
+    "serve": "http-server ./public -p 8080"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@types/node": "^24.5.2",
+    "dotenv": "^17.2.2",
+    "ioredis": "^5.8.0",
+    "mongodb": "^6.20.0",
+    "pg": "^8.16.3",
+    "pino": "^9.11.0",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/mongodb": "^4.0.6",
+    "@types/pg": "^8.15.5",
+    "http-server": "^14.1.1",
+    "nodemon": "^3.1.10",
+    "pino-pretty": "^13.1.1",
+    "prettier": "^3.6.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
+  }
+}

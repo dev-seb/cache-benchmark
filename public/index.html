@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Benchmark Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+      body {
+        font-family: sans-serif;
+      }
+      h2 {
+        width: 800px;
+        text-align: center;
+      }
+      .line {
+        fill: none;
+        stroke-width: 3px;
+      }
+      .axis-label {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="display: flex; flex-direction: row">
+      <div>
+        <h2>Insert Benchmark (1000 items)</h2>
+        <svg width="800" height="500" id="benchmark-insert"></svg>
+      </div>
+      <div>
+        <h2>Select Benchmark (1000 items)</h2>
+        <svg width="800" height="500" id="benchmark-select"></svg>
+      </div>
+    </div>
+    <script>
+      function showResult(file, elementId, label) {
+        return d3.json(file).then(data => {
+          const svg = d3.select(elementId);
+
+          const margin = { top: 50, right: 100, bottom: 50, left: 70 };
+          const width = +svg.attr('width') - margin.left - margin.right;
+          const height = +svg.attr('height') - margin.top - margin.bottom;
+
+          const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+          // Scales
+          const x = d3
+            .scaleLinear()
+            .domain([1000, d3.max(data, d => d.items)])
+            .range([0, width]);
+
+          const y = d3
+            .scaleLinear()
+            .domain([0, d3.max(data, d => Math.max(d.redis, d.mongo, d.postgres))])
+            .range([height, 0]);
+
+          // Axes
+          g.append('g')
+            .attr('transform', `translate(0,${height})`)
+            .call(d3.axisBottom(x).ticks(6))
+            .append('text')
+            .attr('x', width / 2)
+            .attr('y', 40)
+            .attr('fill', 'black')
+            .attr('class', 'axis-label')
+            .text('Total Items');
+
+          g.append('g')
+            .call(d3.axisLeft(y))
+            .append('text')
+            .attr('x', -height / 3)
+            .attr('y', -50)
+            .attr('transform', 'rotate(-90)')
+            .attr('fill', 'black')
+            .attr('class', 'axis-label')
+            .text(label);
+
+          // Line generators
+          const lineRedis = d3
+            .line()
+            .x(d => x(d.items))
+            .y(d => y(d.redis));
+
+          const lineMongo = d3
+            .line()
+            .x(d => x(d.items))
+            .y(d => y(d.mongo));
+
+          const linePostgres = d3
+            .line()
+            .x(d => x(d.items))
+            .y(d => y(d.postgres));
+
+          // Draw lines
+          g.append('path').datum(data).attr('class', 'line').attr('stroke', 'red').attr('d', lineRedis);
+          g.append('path').datum(data).attr('class', 'line').attr('stroke', 'blue').attr('d', lineMongo);
+          g.append('path').datum(data).attr('class', 'line').attr('stroke', 'green').attr('d', linePostgres);
+
+          // Draw points
+          g.selectAll('.points-redis')
+            .data(data)
+            .join('circle')
+            .attr('cx', d => x(d.items))
+            .attr('cy', d => y(d.redis))
+            .attr('fill', 'red')
+            .attr('r', 4);
+
+          g.selectAll('.points-mongo')
+            .data(data)
+            .join('circle')
+            .attr('cx', d => x(d.items))
+            .attr('cy', d => y(d.mongo))
+            .attr('fill', 'blue')
+            .attr('r', 4);
+
+          g.selectAll('.points-postgres')
+            .data(data)
+            .join('circle')
+            .attr('cx', d => x(d.items))
+            .attr('cy', d => y(d.postgres))
+            .attr('fill', 'green')
+            .attr('r', 4);
+
+          // Add legend
+          const legend = svg.append('g').attr('transform', `translate(${width + margin.left + 20}, ${margin.top})`);
+
+          legend.append('rect').attr('y', 0).attr('width', 20).attr('height', 3).attr('fill', 'red');
+          legend.append('text').attr('x', 25).attr('y', 5).text('Redis').attr('alignment-baseline', 'middle');
+
+          legend.append('rect').attr('y', 20).attr('width', 20).attr('height', 3).attr('fill', 'blue');
+          legend.append('text').attr('x', 25).attr('y', 25).text('Mongo').attr('alignment-baseline', 'middle');
+
+          legend.append('rect').attr('y', 40).attr('width', 20).attr('height', 3).attr('fill', 'green');
+          legend.append('text').attr('x', 25).attr('y', 45).text('Postgres').attr('alignment-baseline', 'middle');
+        });
+      }
+
+      showResult('benchmark-insert.json', '#benchmark-insert', 'Insert time (ms)');
+      showResult('benchmark-select.json', '#benchmark-select', 'Select time (ms)');
+    </script>
+  </body>
+</html>
